@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.4.0] - 2026-11-22
+
+### Added
+- Apply any `+jvmArgs` declared by Cleanroom's version manifests to the relaunched JVM
+- Honour `compatibleJavaMajors` from version manifests, finding or provisioning a compatible Java when the configured one does not match
+- Pass `-XstartOnFirstThread` on macOS so SDL can start its Cocoa video driver
+
+### Changed
+- Fetch up to 100 entries from GitHub releases
+
+### Fixed
+- A pinned Cleanroom version missing from the fetched release list is now resolved instead of being dropped
+- Fall back to the stale cached release list when fetching releases from both Maven and GitHub fails
+- A disabled relauncher no longer queries Maven and GitHub for releases, or fails when they are unreachable
+- Only download and classpath libraries whose rules allow the current OS and architecture
+
 ## [1.3.0] - 2026-10-22
 
 ### Changed
