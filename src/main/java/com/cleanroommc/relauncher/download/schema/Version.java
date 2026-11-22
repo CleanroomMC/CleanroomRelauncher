@@ -27,6 +27,7 @@ public class Version {
         OS_NAMES.put(OperatingSystem.WINDOWS, "windows");
         OS_NAMES.put(OperatingSystem.MAC_OS, "osx");
         OS_NAMES.put(OperatingSystem.LINUX, "linux");
+        OS_NAMES.put(OperatingSystem.FREE_BSD, "freebsd");
     }
 
     public static Version parse(Path path) throws IOException {
@@ -63,9 +64,13 @@ public class Version {
         if (mainJar != null) {
             libraries.add(mainJar); // Fixme
         }
+        Platform platform = Platform.current();
         for (Version.Library library : libraries) {
             if (library.downloads == null) {
                 continue; // Locally-zipped artifact
+            }
+            if (!library.isValidForOS(platform)) {
+                continue;
             }
             // Natives-only entries carry classifiers without a main artifact
             if (library.downloads.artifact != null) {
@@ -79,7 +84,7 @@ public class Version {
                 }
                 libraryPaths.add(libraryJar.toAbsolutePath().toString());
             }
-            Download nativeArtifact = library.getNative(Platform.current());
+            Download nativeArtifact = library.getNative(platform);
             if (nativeArtifact != null) {
                 Path nativesJar = librariesDirectory.resolve(nativeArtifact.getPath(library.name));
                 try{
@@ -271,8 +276,12 @@ public class Version {
     public class OS {
 
         public String name;
+        public String arch;
 
         public boolean isValidForOS(Platform platform) {
+            if (arch != null && !arch.equals(platform.architecture().id())) {
+                return false;
+            }
             if (name == null) {
                 return true;
             }
